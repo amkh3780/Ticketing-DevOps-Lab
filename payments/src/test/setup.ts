@@ -10,8 +10,10 @@ declare global {
 //Trick:anything tries to import that filel =>JEST will redirect it to the file inside __mock__ directory
 jest.mock("../nats-wrapper.ts");
 
-//Insert Stripe API key
-process.env.STRIPE_KEY = "sk_test_...";
+//Insert Stripe API key 
+//This key is from Stripe documentation (just for testing)
+process.env.STRIPE_KEY = "sk_test_placeholder_not_a_real_key";
+
 
 let mongo: any;
 //This will starts before Testing ...
