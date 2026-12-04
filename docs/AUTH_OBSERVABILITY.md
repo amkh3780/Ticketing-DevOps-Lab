@@ -5,6 +5,10 @@ its OTLP HTTP/JSON metrics to the official Collector, Prometheus and a provision
 Grafana dashboard. All host ports bind to loopback. The images are pinned by version
 and digest; data is temporary and each container has CPU and memory limits.
 
+See the [scenario gallery](evidence/scenario-gallery.md) for actual Grafana
+captures, safe Prometheus snapshots and the separate Kind/k6 auth/MongoDB proof.
+The gallery’s dashboard captures use the synthetic middleware harness described here.
+
 ## Start the interactive demo
 
 From the repository root, with Docker Compose and Node 22.15 or newer:
@@ -12,8 +16,9 @@ From the repository root, with Docker Compose and Node 22.15 or newer:
 ```sh
 npm --prefix auth ci --no-audit --no-fund
 npm --prefix auth run build
-docker compose -f tools/observability/compose.yaml up -d
-node tools/observability/generate-traffic.cjs
+docker compose -p ticketing-evidence-issue1 -f tools/observability/compose.yaml up -d
+DEMO_TRAFFIC_PROFILE=healthy DEMO_TRAFFIC_SECONDS=75 \
+  DEMO_REQUESTS_PER_SECOND=5 node tools/observability/generate-traffic.cjs
 ```
 
 Open [the auth dashboard](http://127.0.0.1:3001/d/ticketing-auth) or
@@ -23,14 +28,43 @@ uses its bundled Prometheus plugin; background plugin installs/updates and updat
 checks are disabled. No password, external data source or notification account is
 needed. This access mode is only for the loopback demo with synthetic data.
 
-The generator sends about five business requests per second for 25 seconds to a
-loopback Express harness using auth's built production middleware. It includes
-successful, client-error, server-error and deliberately slower requests. The
-harness is **not the deployed auth application**, does not use MongoDB or real
-accounts, and is not a capacity benchmark. Its OTLP endpoint is restricted to
-loopback and exporter endpoint/header variables are overridden in that process.
-`DEMO_TRAFFIC_SECONDS` supports 10–120 seconds and `DEMO_REQUESTS_PER_SECOND` 1–20.
-Use `DEMO_OTLP_ENDPOINT` for an alternate loopback Collector port.
+The generator uses a loopback Express harness with auth's built production
+middleware. It has three named profiles: `healthy`, `degraded` and the default
+`mixed`. It does not run deployed auth routes, MongoDB or real accounts.
+`DEMO_TRAFFIC_SECONDS` accepts **10–300 seconds** and
+`DEMO_REQUESTS_PER_SECOND` accepts 1–20; `DEMO_OTLP_ENDPOINT` selects an alternate
+loopback Collector port.
+
+Requests are serialized. The configured rate is a pacing target, not guaranteed
+throughput: slow responses reduce the achieved rate. In the recorded degraded run,
+**421 requests completed over 190 seconds**, about **2.22 requests/s**, although
+5 requests/s was requested. Half the profile's responses are intentional 500s;
+its slow requests wait 700 ms. The completed healthy run produced **375 requests
+over 75 seconds**. These are controlled functional scenarios, not optimization
+results or capacity measurements.
+
+Run the phases sequentially so the two-minute query window and alert hold times
+can settle. The last command is a recovery recipe; the published recovery proof
+contains query values and screenshots rather than a claimed completed request
+total.
+
+```sh
+DEMO_TRAFFIC_PROFILE=healthy DEMO_TRAFFIC_SECONDS=75 \
+  DEMO_REQUESTS_PER_SECOND=5 node tools/observability/generate-traffic.cjs
+DEMO_TRAFFIC_PROFILE=degraded DEMO_TRAFFIC_SECONDS=190 \
+  DEMO_REQUESTS_PER_SECOND=5 node tools/observability/generate-traffic.cjs
+DEMO_TRAFFIC_PROFILE=healthy DEMO_TRAFFIC_SECONDS=200 \
+  DEMO_REQUESTS_PER_SECOND=5 node tools/observability/generate-traffic.cjs
+```
+
+The safe query snapshots report 0% server errors and an estimated histogram p95
+of 87.5 ms in healthy/recovery states, and 50% errors with a 725 ms estimate in the
+degraded state. Their two-minute rate values are query observations at the recorded
+instants, not the generator's completed-run throughput. Screenshots were taken at
+separate live instants; panel values need not equal the JSON snapshots exactly.
+The [image manifest](evidence/image-manifest.json) records capture/save metadata,
+and [completed traffic reports](evidence/traffic-runs.json) preserve producer
+counts separately from the API query snapshots.
 
 The harness intentionally uses the same service name as auth. Concurrent harness
 and real-auth traffic is combined in the service dashboard, with separate process
@@ -45,10 +79,11 @@ interactive demo has been idle. A running, previously exercised auth process
 continues periodic metric exports even when traffic stops. Exporter series expire
 60 seconds after updates stop, allowing missing telemetry to be detected.
 
-Stop only this demo when finished; its in-memory database and time series vanish:
+Stop only this demo when finished; its temporary Grafana state and Prometheus time
+series vanish:
 
 ```sh
-docker compose -f tools/observability/compose.yaml down --volumes
+docker compose -p ticketing-evidence-issue1 -f tools/observability/compose.yaml down --volumes
 ```
 
 The optional `OTLP_PORT`, `PROMETHEUS_PORT` and `GRAFANA_PORT` variables change host
@@ -58,13 +93,40 @@ networks and add the explicit-IPAM override:
 
 ```sh
 # Example only: verify this range is unused on your own host first.
-DEMO_SUBNET=10.253.13.0/28 docker compose \
+DEMO_SUBNET=10.253.13.0/28 docker compose -p ticketing-evidence-issue1 \
   -f tools/observability/compose.yaml \
   -f tools/observability/compose.network.yaml up -d
 # Use the same files and DEMO_SUBNET value for down.
 ```
 
 Do not prune existing Docker networks to make room for this demo.
+
+## Collector outage and recovery capture
+
+The gallery's interactive project is named `ticketing-evidence-issue1`. Stop only
+its `collector` service; never stop another project's Collector or an application
+cluster to reproduce these images:
+
+```sh
+docker compose -p ticketing-evidence-issue1 -f tools/observability/compose.yaml stop collector
+# Allow the scrape interval and 30-second alert hold to pass; inspect Grafana/Prometheus.
+docker compose -p ticketing-evidence-issue1 -f tools/observability/compose.yaml start collector
+# Produce fresh healthy telemetry and wait for the rate window to settle.
+DEMO_TRAFFIC_PROFILE=healthy DEMO_TRAFFIC_SECONDS=200 \
+  DEMO_REQUESTS_PER_SECOND=5 node tools/observability/generate-traffic.cjs
+```
+
+If an explicit network override was used at startup, pass the same Compose files,
+project name and verified subnet for these commands. Keep Prometheus and Grafana
+running so they can observe the Collector outage and its alert.
+
+The recorded outage has Collector scrape status 0 and a firing critical
+`TicketingCollectorUnavailable` alert; `TicketingAuthTelemetryMissing` is suppressed
+while the Collector is unavailable. Some business panels can still show recent
+0% errors or 87.5 ms from their query windows. **Those values are not fresh evidence
+of a healthy application while the Collector is down.** After restarting the
+Collector, verify scrape status 1, fresh telemetry and cleared availability alerts.
+No external notification delivery is demonstrated.
 
 ## Dashboard, metric names and alert meanings
 
@@ -134,7 +196,10 @@ The dedicated `Observability demo` GitHub workflow runs this check on Node 22 an
 uploads a measured JSON report with the commit, actual time, images, results and
 limitations. Its producer is synthetic. It does not exercise application routes,
 a database, real users, a production deployment, notification delivery or a durable
-trace store. Actual auth route, readiness and rollback checks are separate work.
+trace store. Actual auth routes, readiness, database recovery and rollback are verified by the
+separate [Kind/k6 rehearsal](../tools/reliability/README.md), with its own published
+aggregates and source commits. Those measurements must not be attributed to this
+synthetic middleware dashboard.
 
 ## Instrumentation boundaries and real auth configuration
 

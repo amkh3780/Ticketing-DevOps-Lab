@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-05",
+  "scope": "Completed synthetic middleware traffic runs only; recovery was captured live but its process did not produce a completion report.",
+  "completed_runs": [
+    {
+      "workload": "synthetic middleware harness; not deployed auth",
+      "profile": "healthy",
+      "requests": 375,
+      "durationSeconds": 75,
+      "requestedRate": 5
+    },
+    {
+      "workload": "synthetic middleware harness; not deployed auth",
+      "profile": "degraded",
+      "requests": 421,
+      "durationSeconds": 190,
+      "requestedRate": 5
+    },
+    {
+      "workload": "synthetic middleware harness; not deployed auth",
+      "profile": "healthy",
+      "requests": 500,
+      "durationSeconds": 100,
+      "requestedRate": 5,
+      "scenario": "collector-recovered"
+    },
+    {
+      "workload": "synthetic middleware harness; not deployed auth",
+      "profile": "degraded",
+      "requests": 421,
+      "durationSeconds": 190,
+      "requestedRate": 5,
+      "scenario": "degraded-confirmation"
+    }
+  ]
+}
