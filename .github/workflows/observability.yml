@@ -35,7 +35,9 @@ jobs:
       - name: Check alert rules and the real local telemetry pipeline
         env:
           DEMO_REPORT_PATH: ${{ runner.temp }}/observability-report.json
-        run: node tools/observability/check-stack.cjs
+        run: |
+          node --test tools/observability/traffic-profile.test.cjs
+          node tools/observability/check-stack.cjs
       - name: Upload measured evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -7,6 +7,7 @@ const path = require('node:path');
 const { createRequire } = require('node:module');
 const { once } = require('node:events');
 const { setTimeout: pause } = require('node:timers/promises');
+const { validateProfile, requestCase, responseDelay } = require('./traffic-profile.cjs');
 const authRequire = createRequire(path.resolve(__dirname, '../../auth/package.json'));
 
 // Controlled HTTP harness using auth middleware, not deployed auth or a capacity test.
@@ -16,7 +17,8 @@ async function main() {
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname), 'Only loopback OTLP receivers are allowed');
   const duration = Number(process.env.DEMO_TRAFFIC_SECONDS || 25);
   const rate = Number(process.env.DEMO_REQUESTS_PER_SECOND || 5);
-  assert.ok(Number.isInteger(duration) && duration >= 10 && duration <= 120);
+  const profile = validateProfile(process.env.DEMO_TRAFFIC_PROFILE || 'mixed');
+  assert.ok(Number.isInteger(duration) && duration >= 10 && duration <= 300);
   assert.ok(Number.isInteger(rate) && rate >= 1 && rate <= 20);
   Object.assign(process.env, {
     OTEL_ENABLED: 'true', OTEL_SDK_DISABLED: 'false', OTEL_AUTH_TRACE_SAMPLE_RATIO: '0',
@@ -32,7 +34,7 @@ async function main() {
   const app = authRequire('express')();
   app.use(telemetry.middleware);
   app.get('/demo/:case', async (req, res) => {
-    await pause(req.params.case === 'slow' ? 80 : 5);
+    await pause(responseDelay(profile, req.params.case));
     res.sendStatus(req.params.case === 'error' ? 500 : req.params.case === 'invalid' ? 400 : 200);
   });
   const server = http.createServer(app);
@@ -44,7 +46,7 @@ async function main() {
     const started = Date.now();
     while (Date.now() - started < duration * 1000) {
       const tick = Date.now();
-      const category = count % 10 === 9 ? 'error' : count % 10 === 8 ? 'invalid' : count % 10 === 7 ? 'slow' : 'ok';
+      const category = requestCase(profile, count);
       await new Promise((resolve, reject) => {
         const req = http.get({ host: '127.0.0.1', port, path: '/demo/' + category + '?token=demo-private-canary', headers: { authorization: 'Bearer demo-private-canary' } }, res => {
           res.resume();
@@ -60,7 +62,7 @@ async function main() {
     await new Promise(resolve => server.close(resolve));
     await telemetry.shutdown();
   }
-  console.log(JSON.stringify({ workload: 'synthetic middleware harness; not deployed auth', requests: count, durationSeconds: duration, requestedRate: rate }));
+  console.log(JSON.stringify({ workload: 'synthetic middleware harness; not deployed auth', profile, requests: count, durationSeconds: duration, requestedRate: rate }));
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });
