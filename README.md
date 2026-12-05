@@ -1,9 +1,49 @@
-# Ticketing Project
+# Ticketing DevOps Lab
 
-This fork extends [SRayen/Ticketing-Microservices](https://github.com/SRayen/Ticketing-Microservices)
-with infrastructure and delivery improvements. The original application and course
-acknowledgements are preserved below. See [Contributing](CONTRIBUTING.md) for the
-issue → branch → checks → pull request workflow used for changes in this fork.
+An independently maintained delivery, reliability and observability lab derived
+from [amkh3780/Ticketing-Microservices](https://github.com/amkh3780/Ticketing-Microservices),
+which extends [SRayen/Ticketing-Microservices](https://github.com/SRayen/Ticketing-Microservices).
+The original ticketing application, UI, architecture images and course credits
+are attributed below. This lab's additions focus on reproducible CI, isolated
+failure rehearsals, OpenTelemetry, dashboards and alert verification.
+
+[![CI](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/ci.yml)
+[![Reliability](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/reliability.yml/badge.svg?branch=master)](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/reliability.yml)
+[![Observability](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/observability.yml/badge.svg?branch=master)](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/observability.yml)
+
+## Measured scenarios
+
+Open the [scenario gallery](docs/evidence/scenario-gallery.md) for the actual
+healthy, degraded, recovery and Collector-outage captures, their safe query
+snapshots and the scope of each experiment.
+
+![Measured HTTP latency in two independent auth/MongoDB rehearsals](docs/evidence/images/reliability-http-latency.png)
+
+The local and hosted Kind/k6 runs each made **63 HTTP requests**, passed **62/62
+functional checks** and verified rollout undo plus database recovery. The
+[original hosted run](https://github.com/amkh3780/Ticketing-Microservices/actions/runs/47512501068)
+remains linked to its measured source in the original fork. These are
+small synthetic auth/MongoDB rehearsals through a direct pod tunnel. They do not
+measure whole-system capacity, Service/Ingress failover or production availability.
+
+![Actual Grafana capture of the local healthy middleware demo](docs/evidence/images/dashboard-healthy.png)
+
+The Grafana images use a separate **synthetic middleware harness** to make
+controlled errors and latency visible. They do not depict the deployed auth
+application or its database. See the [observability guide](docs/AUTH_OBSERVABILITY.md),
+[reliability rehearsal](tools/reliability/README.md),
+[CI and rollback runbook](docs/CI_AND_ROLLBACK.md), and
+[contribution workflow](CONTRIBUTING.md).
+
+Workflow badges report this lab's branch checks; they are not deployment evidence.
+The source commits and source-file hashes recorded with earlier measurements are
+preserved as captured rather than relabelled with this repository's gallery commit.
+
+## Original application reference
+
+The application description, architecture and original UI examples below are
+inherited context from the upstream project. The measured lab evidence is linked
+above and in the scenario gallery.
 
 <div align="center">
   <code><img width="100" src="https://user-images.githubusercontent.com/25181517/183890598-19a0ac2d-e88a-4005-a8df-1ee36782fde1.png" alt="TypeScript" title="TypeScript"/></code>
@@ -18,13 +58,6 @@ issue → branch → checks → pull request workflow used for changes in this f
 <code><img width="120" src="https://user-images.githubusercontent.com/25181517/183868728-b2e11072-00a5-47e2-8a4e-4ebbb2b8c554.png" alt="CI/CD" title="CI/CD"/></code>
 <img src="https://miro.medium.com/v2/resize:fit:1400/format:webp/1*ebK75QCh_mXBRx6VQjcebg.png" alt="Logo" data-canonical-src="https://nats.io/img/logo.png" style="width: 30%">
 </div>
-
-## Status
-
-[![CI](https://github.com/amkh3780/Ticketing-Microservices/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/amkh3780/Ticketing-Microservices/actions/workflows/ci.yml)
-
-The badge reports this fork’s default branch. Feature-branch check results appear
-on their pull requests; a badge is not evidence of a production deployment.
 
 ### 📑 Table of Contents
 - [📝 Introduction](#introduction)
@@ -100,11 +133,19 @@ Be sure to expose the ingress-nginx-controller with:
 🔍 [Skaffold ](https://skaffold.dev/) handles the workflow for **building**, **pushing** and **deploying** your application, allowing you to focus on what matters most: **writing code**.
 
 
-##  Architecture 🏗️🔨 <a name="architecture"></a>
+##  Original upstream architecture 🏗️🔨 <a name="architecture"></a>
+
+This diagram is inherited from SRayen’s original application; it is not a measured
+architecture capture from the scoped auth/MongoDB lab.
 
 ![architecture](https://github.com/SRayen/Ticketing-Microservices/assets/13922445/702adccc-3fb4-4410-acd1-957d639ef7f4)
 
-##  Screenshots 🎬 <a name="screenshots"></a>
+##  Original upstream screenshots 🎬 <a name="screenshots"></a>
+
+These deployment, UI and payment images are preserved upstream examples from
+[SRayen/Ticketing-Microservices](https://github.com/SRayen/Ticketing-Microservices).
+They are not screenshots of this lab’s current runtime. Current measured captures
+are in the [scenario gallery](docs/evidence/scenario-gallery.md).
 
 ### <ins>Deployments</ins>:
 ![deployments](https://github.com/SRayen/Ticketing-Microservices/assets/13922445/e8b5fb9e-c042-4a1b-ad27-354cd2e77792)
@@ -127,21 +168,26 @@ Be sure to expose the ingress-nginx-controller with:
 ### <ins>Stripe Payments</ins>:
 ![stripe_payments](https://github.com/SRayen/Ticketing-Microservices/assets/13922445/533b9e7c-ebd5-4c09-94f7-72f650dd04b5)
 
-## Dedication
+## Original course acknowledgement
 
-* 📌 I would like to express my deepest gratitude to [Stephen Grider](https://www.linkedin.com/in/stephengrider/) , the creator of the  [Microservices with Node JS and React](https://www.udemy.com/course/microservices-with-node-js-and-react/)  course on Udemy.
-* 📌 It is thanks to Stephen's exceptional expertise and unwavering guidance that this project came to fruition and under his tutelage.
-* 📌 This project is a testament to my growth as a Software Engineer and the invaluable lessons I have learned on this incredible learning journey.
-* 📌 I am thrilled to share this project with you, and I hope it serves as a tribute to Stephen Grider's incredible teaching and mentorship.
-
+The upstream project credits [Stephen Grider](https://www.linkedin.com/in/stephengrider/)
+and his [Microservices with Node JS and React course](https://www.udemy.com/course/microservices-with-node-js-and-react/).
+That application and teaching attribution remains part of this derived lab. The
+new lab work is documented through its own issues, commits, checks and measured
+scenarios.
 
 ## Running in CI / KIND
 
-Use the CI overlay to run without TLS or PVCs and with dummy secrets:
+The full-application CI overlay is retained for development reference. It uses
+dummy secrets, ephemeral storage and no TLS; it is separate from the executed
+[scoped auth/MongoDB reliability rehearsal](tools/reliability/README.md). Apply it
+only to an explicitly selected disposable cluster, after reviewing the manifests:
 
 ```bash
 # Apply CI-friendly manifests (no TLS, emptyDir storage)
-kubectl kustomize infra/k8s-ci | kubectl apply -f -
+kubectl kustomize infra/k8s-ci > /tmp/ticketing-ci.yaml
+# Supply the exact disposable context and namespace when applying; never rely on
+# an implicit current context.
 ```
 
 Notes:

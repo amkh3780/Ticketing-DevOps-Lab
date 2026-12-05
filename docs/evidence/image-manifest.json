@@ -1,0 +1,96 @@
+{
+  "created_at": "2026-12-05T13:30:46.262611+00:00",
+  "note": "File save times are capture/render times; metrics snapshots are sampled independently. Dashboard screenshots use browser local time (Asia/Tehran).",
+  "images": [
+    {
+      "path": "images/dashboard-collector-outage-alerts.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "206d03e8c5e8f639085ddcde6113977c0fdda5483c8ae3a85066720a8b6586a4",
+      "dimensions": [
+        1567,
+        900
+      ],
+      "file_saved_at_utc": "2026-12-05T13:29:13.334523+00:00"
+    },
+    {
+      "path": "images/dashboard-collector-outage.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "fb68700c81f43a1be556e56df739dc88696b41186ddbbf2a910df513345e3772",
+      "dimensions": [
+        1567,
+        900
+      ],
+      "file_saved_at_utc": "2026-12-05T13:29:02.746812+00:00"
+    },
+    {
+      "path": "images/dashboard-collector-recovered.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "4d89a77a352496f3cc6ad7518beae6d2c08286d084ee2209b332214c4a2cc61b",
+      "dimensions": [
+        1567,
+        900
+      ],
+      "file_saved_at_utc": "2026-12-05T13:30:32.006638+00:00"
+    },
+    {
+      "path": "images/dashboard-degraded-alerts.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "048605a1e575cb27c836e5d747d9dff9853a32c9a297ea2ec641dd778abb0791",
+      "dimensions": [
+        1806,
+        900
+      ],
+      "file_saved_at_utc": "2026-12-05T13:34:08.003405+00:00"
+    },
+    {
+      "path": "images/dashboard-degraded.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "3e1c2138e24639f8d401a5dd8d340297d72b06854a9163535a2fb2a45af803ef",
+      "dimensions": [
+        1806,
+        900
+      ],
+      "file_saved_at_utc": "2026-12-05T13:34:07.695408+00:00"
+    },
+    {
+      "path": "images/dashboard-healthy.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "866ffebb336f4adc31c578481689de15c0afcc4d57a9d6fcf0f28ee51d73411f",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "file_saved_at_utc": "2026-12-05T13:19:32.682300+00:00"
+    },
+    {
+      "path": "images/dashboard-recovery.png",
+      "kind": "unmodified live Grafana screenshot",
+      "sha256": "5d544d94c721ca1fa44eff28f61bc27087b14f978c55d09b10078e6e2bdd4d22",
+      "dimensions": [
+        1567,
+        900
+      ],
+      "file_saved_at_utc": "2026-12-05T13:27:35.643314+00:00"
+    },
+    {
+      "path": "images/reliability-fault-recovery.png",
+      "kind": "chart rendered from committed measured aggregates",
+      "sha256": "22e6f1a2081ddfd30011e101a9adc3e4ba2ff9f18db3f4e376985c788ac91ccc",
+      "dimensions": [
+        2380,
+        1666
+      ],
+      "file_saved_at_utc": "2026-12-05T13:17:32.758490+00:00"
+    },
+    {
+      "path": "images/reliability-http-latency.png",
+      "kind": "chart rendered from committed measured aggregates",
+      "sha256": "7e0ab5ab5fd9d3a8664835d3ef270e4e9d9dd30a5173d2720d445ce5a403f9e5",
+      "dimensions": [
+        2380,
+        1445
+      ],
+      "file_saved_at_utc": "2026-12-05T13:17:32.534487+00:00"
+    }
+  ]
+}
