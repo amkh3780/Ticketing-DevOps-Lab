@@ -2,6 +2,7 @@ name: Real auth infrastructure evidence
 
 on:
   pull_request:
+    branches: [master]
     paths: ['auth/**', 'tools/real-auth/**', 'tools/observability/**', '.github/workflows/real-auth.yml']
   workflow_dispatch:
 
