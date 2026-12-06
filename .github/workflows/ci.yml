@@ -33,6 +33,8 @@ jobs:
       MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb-binaries
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
@@ -40,6 +42,9 @@ jobs:
           cache-dependency-path: ${{ matrix.service }}/package-lock.json
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Audit production auth dependencies
+        if: matrix.service == 'auth'
+        run: npm audit --omit=dev --audit-level=high
       - name: Build
         run: npm run build
       - name: Unit and service tests (no external payment API)
@@ -64,6 +69,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Install manifest checker dependency
         run: python3 -m pip install -r tools/ci/requirements.txt
       - name: Test manifest checker and render all overlays
