@@ -6,8 +6,7 @@ import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import pino from "pino";
-import pinoHttp from "pino-http";
-import { randomUUID } from "crypto";
+import { privateHttpLogger } from "./observability/private-http-logger";
 import { telemetry } from './observability/runtime';
 import { healthRouter } from './health';
 
@@ -19,7 +18,12 @@ import { errorHandler, NotFoundError } from "@srayen-tickets/common";
 
 const app = express();
 if (telemetry) app.use(telemetry.middleware);
-app.set("trust proxy", true); //For Express to trust  the proxy of ingress-nginx
+// Trust forwarding headers only when an operator explicitly configures one hop.
+// Direct local lab traffic must not spoof client IPs to bypass rate limiting.
+if (process.env.TRUST_PROXY_HOPS && process.env.TRUST_PROXY_HOPS !== '1') {
+  throw new Error('TRUST_PROXY_HOPS must be unset or 1');
+}
+app.set('trust proxy', process.env.TRUST_PROXY_HOPS === '1' ? 1 : false);
 
 const logger = pino({
   level: process.env.LOG_LEVEL || "info",
@@ -28,18 +32,7 @@ const logger = pino({
 const corsOrigins =
   process.env.CORS_ORIGIN?.split(",").map((o) => o.trim()).filter(Boolean) || true;
 
-app.use(
-  pinoHttp({
-    logger,
-    genReqId: (req, res) => {
-      const headerId = req.headers["x-request-id"] as string | undefined;
-      if (headerId) return headerId;
-      const id = randomUUID();
-      res.setHeader("x-request-id", id);
-      return id;
-    },
-  })
-);
+app.use(privateHttpLogger(logger));
 app.use(
   helmet({
     contentSecurityPolicy: false,

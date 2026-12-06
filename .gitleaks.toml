@@ -1,0 +1,24 @@
+title = "Ticketing secret scanning with narrowly reviewed non-secret matches"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Measured dashboard SHA-256 digests, not API keys; exact values and path only"
+condition = "AND"
+paths = ['''^docs/evidence/scenario-captures\.json$''']
+regexTarget = "secret"
+regexes = ['''^5e51648e565c04aab4868c1adf38c42ff2ae7d80412a2566256df98dc94ceb6c$''','''^6e69ed50afa222ff179bb8dab063c5de5615807d9d5399af3b26ae8158cd1a81$''','''^b639521e275cb7de1b4eac263ddfae42aca44b5e0cdf71d49488c35346c97450$''']
+
+[[allowlists]]
+description = "Local deliberately missing image reference; exact non-secret match only"
+condition = "AND"
+paths = ['''^tools/reliability/run\.py$''']
+regexTarget = "match"
+regexes = ['''^auth', 'auth=ticketing-auth-reliability:missing-$''']
+
+[[allowlists]]
+description = "Literal dummy-key base64 in inherited TLS example; not a private key"
+condition = "AND"
+paths = ['''^infra/k8s/secrets\.yaml$''']
+regexTarget = "secret"
+regexes = ['''^tls\.key: ZHVtbXkta2V5$''']
