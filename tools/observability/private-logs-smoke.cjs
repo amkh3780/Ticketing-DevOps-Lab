@@ -16,6 +16,7 @@ app.use(privateHttpLogger(pino({ base: null }, sink)));
 app.use(express.json());
 app.all('*', (req, res) => {
   res.setHeader('set-cookie', `session=${canary}`);
+  if (req.method === 'POST') res.err = new Error(canary);
   res.status(req.method === 'POST' ? 503 : 200).send({ ok: true });
 });
 (async () => {
@@ -38,6 +39,7 @@ app.all('*', (req, res) => {
     assert.ok(rows.every(row => Object.keys(row.req).sort().join(',') === 'id,method'));
     assert.ok(rows.every(row => Object.keys(row.res).join(',') === 'statusCode'));
     assert.ok(rows.some(row => row.res.statusCode === 503));
+    assert.ok(rows.some(row => row.err?.type === 'HttpRequestError'));
     console.log('Private HTTP log canaries absent for success and failure responses.');
   } finally { await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

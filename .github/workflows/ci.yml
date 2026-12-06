@@ -110,6 +110,7 @@ jobs:
             base=$(git rev-parse HEAD^)
           fi
           git cat-file -e "$base^{commit}"
+          python3 tools/security/check_paths.py --base "$base"
           "${{ runner.temp }}/gitleaks" git --config .gitleaks.toml --ignore-gitleaks-allow --redact --no-banner --log-opts="$base..HEAD" .
 
   required:
