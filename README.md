@@ -11,7 +11,24 @@ failure rehearsals, OpenTelemetry, dashboards and alert verification.
 [![Reliability](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/reliability.yml/badge.svg?branch=master)](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/reliability.yml)
 [![Observability](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/observability.yml/badge.svg?branch=master)](https://github.com/amkh3780/Ticketing-DevOps-Lab/actions/workflows/observability.yml)
 
-## Measured scenarios
+## Actual service infrastructure evidence
+
+The [actual auth/MongoDB gallery](docs/evidence/real-auth/README.md) records real
+application signup/signin traffic, a controlled database outage, a firing
+Prometheus alert, verified recovery and a synthetic database backup/restore.
+The lab uses disposable Compose resources and fresh file-mounted signing material.
+
+![Real auth database outage and verified recovery](docs/evidence/real-auth/images/recovered.png)
+
+[Reproduce the experiment](tools/real-auth/README.md) ·
+[Publication security](SECURITY.md) ·
+[Production dependency audit](docs/evidence/real-auth/dependency-audit-summary.json)
+
+These are small, fixed-rate synthetic application experiments on a temporary
+runner. They do not measure production capacity, Kubernetes ingress availability
+or authenticated browser-session behavior.
+
+## Earlier measured scenarios
 
 Open the [scenario gallery](docs/evidence/scenario-gallery.md) for the actual
 healthy, degraded, recovery and Collector-outage captures, their safe query
@@ -38,6 +55,9 @@ application or its database. See the [observability guide](docs/AUTH_OBSERVABILI
 Workflow badges report this lab's branch checks; they are not deployment evidence.
 The source commits and source-file hashes recorded with earlier measurements are
 preserved as captured rather than relabelled with this repository's gallery commit.
+
+<details>
+<summary>Original upstream application reference and course credits</summary>
 
 ## Original application reference
 
@@ -175,6 +195,8 @@ and his [Microservices with Node JS and React course](https://www.udemy.com/cour
 That application and teaching attribution remains part of this derived lab. The
 new lab work is documented through its own issues, commits, checks and measured
 scenarios.
+
+</details>
 
 ## Running in CI / KIND
 
