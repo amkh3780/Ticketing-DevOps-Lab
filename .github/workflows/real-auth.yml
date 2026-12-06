@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Verify secret cleanup across failed startup paths
+        run: node --test tools/real-auth/cleanup.test.cjs
       - name: Install isolated pinned screenshot tooling
         run: |
           npm install --prefix "$RUNNER_TEMP/capture" --no-save --ignore-scripts playwright@1.58.2
