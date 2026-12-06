@@ -1,0 +1,56 @@
+name: Real auth infrastructure evidence
+
+on:
+  pull_request:
+    paths: ['auth/**', 'tools/real-auth/**', 'tools/observability/**', '.github/workflows/real-auth.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-auth-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  actual-service:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned screenshot tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/capture" --no-save --ignore-scripts playwright@1.58.2
+          "$RUNNER_TEMP/capture/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Execute actual auth failure, recovery and backup scenarios
+        env:
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/capture/node_modules/playwright
+        run: node tools/real-auth/run.cjs --capture
+      - name: Require completed evidence and verified cleanup
+        run: |
+          node - <<'JS'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const dir = 'build/real-auth';
+          const runs = fs.readdirSync(dir);
+          assert.equal(runs.length, 1);
+          const report = JSON.parse(fs.readFileSync(`${dir}/${runs[0]}/public/summary.json`));
+          assert.equal(report.passed, true);
+          assert.equal(report.checks.ownedResourcesRemoved, true);
+          assert.equal(report.captures.length, 3);
+          assert.ok(report.captures.every(c => c.image && c.imageSha256));
+          JS
+      - name: Upload only aggregate results and dashboard screenshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: real-auth-public-evidence
+          path: |
+            build/real-auth/*/public/summary.json
+            build/real-auth/*/public/images/*.png
+          if-no-files-found: error
+          retention-days: 7
