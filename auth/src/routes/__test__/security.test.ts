@@ -16,6 +16,15 @@ describe("Security headers and rate limit", () => {
     expect(res.headers["access-control-allow-origin"]).toBe("http://example.com");
   });
 
+  it('does not trust client-supplied forwarding headers by default', async () => {
+    expect(app.get('trust proxy')).toBe(false);
+    const response = await request(app)
+      .get('/api/users/healthz')
+      .set('x-request-id', 'untrusted-private-id')
+      .expect(200);
+    expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
   it("enforces rate limiting after repeated requests", async () => {
     const attempts = 120; // limit is 100/min
     let lastStatus = 200;

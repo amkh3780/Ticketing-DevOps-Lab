@@ -58,3 +58,22 @@ coverage/
 .tmp/
 .cache/
 
+
+# Private runtime evidence and database exports
+.runtime/
+runtime-private/
+dump/
+dumps/
+backups/
+*.bson
+*.dump
+*.archive
+*.p12
+.netrc
+.npmrc
+
+tools/testing/cookies*.txt
+tools/testing/order*.json
+
+__pycache__/
+*.pyc
