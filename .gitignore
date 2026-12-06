@@ -77,3 +77,13 @@ tools/testing/order*.json
 
 __pycache__/
 *.pyc
+
+# Alternate environment names and local infrastructure credentials
+*.env
+*.env.*
+!.env.example
+.docker/
+.gnupg/
+.terraform/
+*.tfstate
+*.tfstate.backup

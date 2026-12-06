@@ -4,7 +4,7 @@ from check_paths import forbidden
 
 class PublicationPaths(unittest.TestCase):
     def test_blocks_nested_and_case_variants(self):
-        for path in ['auth/.env', 'auth/.env.production', 'x/.ENV.local', '.aws/credentials', 'build/kubeconfig', 'docs/key.pem', 'evidence/database.archive', '.runtime/report.json', 'backups/data.json', 'build/runtime.log', 'tools/testing/runtime/session.json', 'auth/node_modules/private.json']:
+        for path in ['auth/.env', 'auth/.env.production', 'x/.ENV.local', '.aws/credentials', 'build/kubeconfig', 'docs/key.pem', 'evidence/database.archive', '.runtime/report.json', 'backups/data.json', 'build/runtime.log', 'tools/testing/runtime/session.json', 'auth/node_modules/private.json', 'production.env', 'production.env.local', '.docker/config.json', 'state/terraform.tfstate.backup']:
             with self.subTest(path=path):
                 self.assertTrue(forbidden(path))
 

@@ -10,7 +10,9 @@ def forbidden(name):
     p = PurePosixPath(name.lower())
     parts = p.parts
     return (any(part == '.env' or part.startswith('.env.') and part != '.env.example' for part in parts)
-            or any(part in {'.aws', '.ssh', '.kube', '.runtime', 'runtime-private', 'runtime', 'build', 'dist', 'node_modules', '.cache'} for part in parts)
+            or any(part in {'.aws', '.ssh', '.kube', '.docker', '.gnupg', '.terraform', '.runtime', 'runtime-private', 'runtime', 'build', 'dist', 'node_modules', '.cache'} for part in parts)
+            or p.name.endswith('.env') or '.env.' in p.name and p.name != '.env.example'
+            or p.name.endswith(('.tfstate', '.tfstate.backup'))
             or p.name.startswith('cookies') and p.suffix == '.txt'
             or p.name in {'kubeconfig', 'credentials', 'id_rsa', 'id_ed25519', '.npmrc', '.netrc'}
             or p.suffix in {'.pem', '.key', '.p12', '.pfx', '.kubeconfig', '.bson', '.dump', '.archive', '.log'}
