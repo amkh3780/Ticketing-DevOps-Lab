@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, RequestHandler } from 'express';
 import mongoose from 'mongoose';
 
 let draining = false;
@@ -17,3 +17,12 @@ healthRouter.get('/api/users/readyz', (_req, res) => {
   const ready = !lifecycle.isDraining() && mongoose.connection.readyState === 1;
   res.status(ready ? 200 : 503).send({ status: ready ? 'ready' : 'not_ready' });
 });
+
+/** Reject database work while unavailable instead of buffering requests for seconds. */
+export const requireDatabase: RequestHandler = (_req, res, next) => {
+  if (lifecycle.isDraining() || mongoose.connection.readyState !== 1) {
+    res.status(503).send({ errors: [{ message: 'Service temporarily unavailable' }] });
+    return;
+  }
+  next();
+};

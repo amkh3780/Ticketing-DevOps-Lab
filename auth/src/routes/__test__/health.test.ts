@@ -13,6 +13,11 @@ it('reports dependency loss and recovery without failing liveness', async () => 
     await mongoose.disconnect();
     await request(app).get('/api/users/readyz').expect(503, { status: 'not_ready' });
     await request(app).get('/api/users/healthz').expect(200, { status: 'ok' });
+    for (const route of ['signin', 'signup']) {
+      await request(app).post('/api/users/' + route)
+        .send({ email: 'outage@example.invalid', password: 'synthetic-only' })
+        .expect(503, { errors: [{ message: 'Service temporarily unavailable' }] });
+    }
   } finally {
     await mongoose.connect(uri);
   }

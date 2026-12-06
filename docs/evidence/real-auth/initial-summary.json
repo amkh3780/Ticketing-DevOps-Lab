@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-06T08:49:29.004Z",
+  "scope": "Actual compiled auth service and isolated synthetic MongoDB; Docker Compose, direct loopback HTTP; not Kubernetes, ingress, authenticated browser-session or production capacity evidence.",
+  "sourceCommit": "bac3ba9cbfc48918f95992bc47b3026f99cf2148",
+  "sourceTreeDirty": false,
+  "checks": {
+    "realSigninStages": true,
+    "livenessSurvivedDatabaseLoss": true,
+    "business503DuringOutage": true,
+    "actualPrometheusAlert": true,
+    "authProcessPreserved": true,
+    "backupRestoreVerified": true,
+    "privateLogAndMetricCanariesAbsent": true,
+    "loopbackPortsOnly": true,
+    "ownedResourcesRemoved": true
+  },
+  "stages": [
+    {
+      "name": "healthy-low-rate",
+      "measuredAt": "2026-12-06T08:50:44.647Z",
+      "configuredRps": 0.25,
+      "elapsedSeconds": 32.004,
+      "requests": 8,
+      "statusCounts": {
+        "201": 8
+      },
+      "clientP50Milliseconds": 46.723149999997986,
+      "clientP95Milliseconds": 51.9636279999977
+    },
+    {
+      "name": "healthy-nominal-rate",
+      "measuredAt": "2026-12-06T08:52:15.317Z",
+      "configuredRps": 0.75,
+      "elapsedSeconds": 90.67,
+      "requests": 68,
+      "statusCounts": {
+        "201": 68
+      },
+      "clientP50Milliseconds": 44.64050500000303,
+      "clientP95Milliseconds": 46.46974400000181
+    },
+    {
+      "name": "database-unavailable",
+      "measuredAt": "2026-12-06T08:55:30.194Z",
+      "configuredRps": 0.75,
+      "elapsedSeconds": 180.028,
+      "requests": 135,
+      "statusCounts": {
+        "503": 135
+      },
+      "clientP50Milliseconds": 2.4368870000180323,
+      "clientP95Milliseconds": 3.0566929999913555
+    },
+    {
+      "name": "database-recovered",
+      "measuredAt": "2026-12-06T08:58:37.599Z",
+      "configuredRps": 0.6,
+      "elapsedSeconds": 161.634,
+      "requests": 97,
+      "statusCounts": {
+        "201": 97
+      },
+      "clientP50Milliseconds": 44.67717400001129,
+      "clientP95Milliseconds": 46.03291299997363
+    }
+  ],
+  "captures": [
+    {
+      "stage": "healthy",
+      "capturedAt": "2026-12-06T08:52:15.333Z",
+      "aggregates": {
+        "businessRps": 0.5749251449275362,
+        "serverErrorFraction": 0,
+        "estimatedP95Seconds": 0.04875,
+        "collectorUp": 1
+      },
+      "firingAlerts": [],
+      "image": "images/healthy.png",
+      "imageSha256": "66908ddded18d420bcba88e2aff737cb86a198c06afb09ed1d95d6556586df95"
+    },
+    {
+      "stage": "database-outage",
+      "capturedAt": "2026-12-06T08:55:30.210Z",
+      "aggregates": {
+        "businessRps": 0.782608695652174,
+        "serverErrorFraction": 1,
+        "estimatedP95Seconds": 0.00475,
+        "collectorUp": 1
+      },
+      "firingAlerts": [
+        "TicketingAuthServerErrorRatioHigh"
+      ],
+      "image": "images/database-outage.png",
+      "imageSha256": "c973ea6f928e6412553a1398d65df3d76592b0d1c673bd275549297d3ade9337"
+    },
+    {
+      "stage": "recovered",
+      "capturedAt": "2026-12-06T08:58:37.611Z",
+      "aggregates": {
+        "businessRps": 0.5739130434782609,
+        "serverErrorFraction": 0,
+        "estimatedP95Seconds": 0.04875,
+        "collectorUp": 1
+      },
+      "firingAlerts": [],
+      "image": "images/recovered.png",
+      "imageSha256": "3c3233ee2dc23e04f431b9c965652479f80da9c6e484ca81e837d968a5ec1bfc"
+    }
+  ],
+  "passed": true,
+  "sourceFiles": [
+    {
+      "path": "tools/real-auth/run.cjs",
+      "sha256": "82c0ecffdcae98261f3fd0b978dd7125d46d6ccd9a69264bb68a6003c196ced5"
+    },
+    {
+      "path": "tools/real-auth/compose.yaml",
+      "sha256": "f03c554245254d220b86484cc744be56943efe8069377a54929b9376baae1c83"
+    },
+    {
+      "path": "auth/src/health.ts",
+      "sha256": "10ef274dc0a9d38d0a518c09bcf4247f457ddb383a853c9c5127578e4d41e033"
+    },
+    {
+      "path": "auth/src/index.ts",
+      "sha256": "cd43bd88975aad554491bc3a1eb9dee90f5e41125171d787349279734641b5a6"
+    },
+    {
+      "path": "auth/src/observability/private-http-logger.ts",
+      "sha256": "c4584274efe851c04a1b44f177a563b4954ba5ded330448aa92cf1bc23404784"
+    },
+    {
+      "path": "tools/observability/grafana/dashboards/real-auth.json",
+      "sha256": "82a70f16495bdbf2aa7a6153211bb6f11dd7cb64f8cfe21349557ffce326ee6a"
+    },
+    {
+      "path": "tools/observability/prometheus/rules.yaml",
+      "sha256": "b4e0c7c3682008027894c4bb88f9ec19c984dbde85e3bad6d5ecff195d5d656c"
+    }
+  ],
+  "imageIds": {
+    "auth": "sha256:a74fac6f8ce0c08c7e3906c6145b0c5e31349a23fe558a0b57ef87260dd7da2b",
+    "mongo": "sha256:aa051a3dd4f7afb41647804a8143e6305b22450d30208d6511f687353d127243",
+    "collector": "sha256:0621ab2c7a178e7f4a44e1e5aeca562cf89e5f5e0b722ad24bebe91fe77cec78",
+    "prometheus": "sha256:9bd9cbec4bd4f33bb6ccedf8c25a5132f8e7b2fb158c9a223a54485e4332e962",
+    "grafana": "sha256:a9f7f54e0003e765d8f78f74681a6e37af63104e1c8d1b2e17a0ee72d5035238"
+  },
+  "databaseLossDetectionSeconds": 0.1753778239999956,
+  "databaseRecoverySeconds": 11.258212950999965,
+  "authRestartDelta": 0,
+  "backupRestore": {
+    "syntheticAccountRemoved": true,
+    "signinFailedBeforeRestore": true,
+    "signinPassedAfterRestore": true,
+    "restoreAndVerifySeconds": 0.18019707400002516
+  },
+  "completedAt": "2026-12-06T08:58:53.805Z"
+}

@@ -1,3 +1,4 @@
+import { requireDatabase } from '../health';
 import jwt from "jsonwebtoken";
 import express, { Request, Response } from "express";
 import { body } from "express-validator";
@@ -9,6 +10,7 @@ const router = express.Router();
 
 router.post(
   "/api/users/signin",
+  requireDatabase,
   [
     body("email").isEmail().withMessage("Email must be valid"),
     body("password")

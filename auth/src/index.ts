@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import mongoose from 'mongoose';
 import { app } from './app';
 import { telemetry } from './observability/runtime';
@@ -40,6 +41,12 @@ async function start() {
     process.exit(1);
   });
 
+  if (process.env.JWT_KEY_FILE) {
+    if (process.env.JWT_KEY) throw new Error('Choose JWT_KEY or JWT_KEY_FILE, not both');
+    const key = readFileSync(process.env.JWT_KEY_FILE, 'utf8').trim();
+    if (key.length < 32 || key.length > 4096) throw new Error('JWT key file must contain 32 to 4096 characters');
+    process.env.JWT_KEY = key;
+  }
   assertEnv(['JWT_KEY', 'MONGO_URI']);
 
   await connectMongo(process.env.MONGO_URI!);

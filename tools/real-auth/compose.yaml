@@ -1,0 +1,42 @@
+services:
+  auth:
+    build:
+      context: ../../auth
+    image: ticketing-real-auth:${LAB_RUN_ID:?set by runner}
+    user: "${LAB_UID:?set by runner}:${LAB_GID:?set by runner}"
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/ticketing_lab
+      JWT_KEY_FILE: /run/secrets/auth_jwt
+      OTEL_ENABLED: 'true'
+      OTEL_AUTH_TRACE_SAMPLE_RATIO: '0'
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+      LOG_LEVEL: info
+    secrets: [auth_jwt]
+    ports: ["127.0.0.1:0:3000"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 1.0
+    depends_on: [mongo, collector]
+    logging:
+      driver: json-file
+      options: {max-size: 4m, max-file: '1'}
+  mongo:
+    image: mongo:7.0.14
+    command: [mongod, --bind_ip_all, --wiredTigerCacheSizeGB, '0.25']
+    # No published database port; synthetic data only on this run's private network.
+    volumes: [mongo-data:/data/db]
+    tmpfs: [/data/configdb, /tmp]
+    mem_limit: 512m
+    cpus: 1.0
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: {max-size: 4m, max-file: '1'}
+secrets:
+  auth_jwt:
+    file: ${LAB_JWT_FILE:?set by runner}
+volumes:
+  mongo-data:

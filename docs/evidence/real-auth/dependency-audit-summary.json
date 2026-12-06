@@ -1,0 +1,24 @@
+{
+  "scope": "Production dependencies of the auth service only; advisory metadata, not an exploitability assessment or whole-repository audit.",
+  "measuredAt": "2026-12-06T09:02:31.021127+00:00",
+  "before": {
+    "info": 0,
+    "low": 9,
+    "moderate": 7,
+    "high": 6,
+    "critical": 4,
+    "total": 26
+  },
+  "after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "lockfileSha256": "2fc7c6d75e7ab3dbb1f8a5690788a9d7d69de143be186fabcea16978544a7424",
+  "node": "v22.23.2",
+  "npm": "10.9.8",
+  "remainingDevTooling": "24 moderate entries in the complete audit; tracked separately in issue #9."
+}
